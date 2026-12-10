@@ -64,6 +64,10 @@ class PermissionsSeeder extends Seeder
             ]);
         }
 
+        // Spatie conserva en memoria el catálogo anterior. Hay que invalidarlo
+        // después de crear permisos y antes de asignarlos por nombre a los roles.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         // 3) Crear (o tomar) los roles con el mismo guard
         $roleSuper = Role::firstOrCreate(['name' => 'SuperAdmin',  'guard_name' => $guard]);
         $roleAdmin = Role::firstOrCreate(['name' => 'Admin',       'guard_name' => $guard]);
