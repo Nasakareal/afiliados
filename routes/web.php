@@ -11,7 +11,7 @@ use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\RoleController;
 use App\Http\Controllers\Settings\RolePermissionController;
-use App\Http\Controllers\Settings\AppSettingController;
+use App\Http\Controllers\Settings\WhatsappNavidadController;
 use App\Http\Controllers\Settings\ComunicadoController;
 use App\Http\Controllers\Settings\SqlBackupController;
 use App\Http\Controllers\DashboardController;
@@ -214,8 +214,8 @@ Route::middleware(['auth', 'system.access'])->group(function () {
         Route::delete('/comunicados/{comunicado}', [ComunicadoController::class,'destroy'])->name('comunicados.destroy')->middleware('permission:comunicados.borrar');
         Route::post('/comunicados/{comunicado}/leido', [ComunicadoController::class,'marcarLeido'])->name('comunicados.leido')->middleware('permission:comunicados.ver');
 
-        Route::get('/app', [AppSettingController::class,'edit'])->name('app.edit')->middleware('permission:settings.editar');
-        Route::put('/app', [AppSettingController::class,'update'])->name('app.update')->middleware('permission:settings.editar');
+        Route::get('/felicitacion-navidad', [WhatsappNavidadController::class, 'index'])->name('whatsapp_navidad.index')->middleware('permission:whatsapp_navidad.ver');
+        Route::post('/felicitacion-navidad', [WhatsappNavidadController::class, 'store'])->name('whatsapp_navidad.store')->middleware('permission:whatsapp_navidad.enviar');
 
         Route::prefix('backups-sql')->name('backups_sql.')->group(function () {
             Route::get('/', [SqlBackupController::class, 'index'])->name('index');

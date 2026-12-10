@@ -48,6 +48,7 @@ class PermissionsSeeder extends Seeder
 
             // Settings / administración
             'settings.ver', 'settings.editar',
+            'whatsapp_navidad.ver', 'whatsapp_navidad.enviar',
 
             // Gestión de usuarios/roles/permisos
             'usuarios.ver', 'usuarios.crear', 'usuarios.editar', 'usuarios.borrar',

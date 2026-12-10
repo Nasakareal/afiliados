@@ -386,8 +386,8 @@
               @can('comunicados.ver')
               <li><a class="dropdown-item {{ is_active('settings.comunicados.*') }}" href="{{ route('settings.comunicados.index') }}"><i class="fa-solid fa-bell"></i> Comunicados</a></li>
               @endcan
-              @can('settings.editar')
-              <li><a class="dropdown-item {{ is_active('settings.app.edit') }}" href="{{ route('settings.app.edit') }}"><i class="fa-solid fa-sliders me-1"></i> App</a></li>
+              @can('whatsapp_navidad.ver')
+              <li><a class="dropdown-item {{ is_active('settings.whatsapp_navidad.*') }}" href="{{ route('settings.whatsapp_navidad.index') }}"><i class="fa-brands fa-whatsapp me-1"></i> Felicitación navideña</a></li>
               @endcan
               @role('SuperAdmin')
               <li><a class="dropdown-item {{ is_active('settings.backups_sql.*') }}" href="{{ route('settings.backups_sql.index') }}"><i class="fa-solid fa-database me-1"></i> Respaldos SQL</a></li>

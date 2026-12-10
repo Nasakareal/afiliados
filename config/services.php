@@ -30,6 +30,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'whatsapp' => [
+        'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v27.0'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
+        'template_name' => env('WHATSAPP_NAVIDAD_TEMPLATE', '_felicitacion_navidad_2026'),
+        'template_language' => env('WHATSAPP_NAVIDAD_LANGUAGE', 'es_MX'),
+    ],
+
     'webpush' => [
       'vapid' => [
         'public_key'  => 'BPgi-ATFN6l-1FiUd1Fhc6Nzz2eDDihcUObm__PFwJYsrkqNHmKiFaMgEeGingb1GCWtcfk94WsAyclNHqSYuz4',
