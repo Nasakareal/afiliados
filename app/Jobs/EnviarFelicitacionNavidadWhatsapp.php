@@ -32,7 +32,7 @@ class EnviarFelicitacionNavidadWhatsapp implements ShouldQueue
     public function handle(WhatsappNavidadService $service): void
     {
         $destinatario = WhatsappNavidadDestinatario::find($this->destinatarioId);
-        if (! $destinatario || $destinatario->estatus === 'enviado') {
+        if (! $destinatario || in_array($destinatario->estatus, ['enviado', 'fallido'], true)) {
             return;
         }
 
@@ -79,7 +79,8 @@ class EnviarFelicitacionNavidadWhatsapp implements ShouldQueue
 
         $sent ? $envio->increment('enviados') : $envio->increment('fallidos');
         $envio->refresh();
-        if (($envio->enviados + $envio->fallidos) >= $envio->total) {
+        if ($envio->estatus !== 'preparando'
+            && ($envio->enviados + $envio->fallidos) >= $envio->total) {
             $envio->update([
                 'estatus' => $envio->fallidos > 0 ? 'completado_con_errores' : 'completado',
                 'finalizado_en' => now(),

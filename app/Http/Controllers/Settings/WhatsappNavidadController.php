@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\EnviarFelicitacionNavidadWhatsapp;
+use App\Jobs\PrepararEnvioNavidadWhatsapp;
 use App\Models\Afiliado;
 use App\Models\WhatsappNavidadDestinatario;
 use App\Models\WhatsappNavidadEnvio;
@@ -63,11 +64,17 @@ class WhatsappNavidadController extends Controller
             return back()->withInput()->withErrors(['distrito_federal' => 'Selecciona un distrito federal.']);
         }
 
+        if ($data['audiencia'] !== 'manual' && WhatsappNavidadEnvio::whereIn('estatus', ['preparando', 'en_cola'])->exists()) {
+            return back()->withInput()->withErrors([
+                'audiencia' => 'Ya existe un envío masivo en preparación o en cola. Espera a que termine antes de crear otro.',
+            ]);
+        }
+
         $recipients = $data['audiencia'] === 'manual'
             ? $this->manualRecipients((string) ($data['numeros_manuales'] ?? ''), $service)
-            : $this->databaseRecipients($data, $service);
+            : collect();
 
-        if ($recipients->isEmpty()) {
+        if ($data['audiencia'] === 'manual' && $recipients->isEmpty()) {
             return back()->withInput()->withErrors(['audiencia' => 'No se encontraron números válidos para esta selección.']);
         }
 
@@ -82,7 +89,7 @@ class WhatsappNavidadController extends Controller
                 'filtro' => $filter,
                 'plantilla' => config('services.whatsapp.template_name'),
                 'idioma' => config('services.whatsapp.template_language'),
-                'estatus' => 'en_cola',
+                'estatus' => $data['audiencia'] === 'manual' ? 'en_cola' : 'preparando',
                 'total' => $recipients->count(),
                 'iniciado_en' => now(),
             ]);
@@ -104,35 +111,25 @@ class WhatsappNavidadController extends Controller
             return $envio;
         });
 
-        WhatsappNavidadDestinatario::where('envio_id', $envio->id)
-            ->select('id')
-            ->chunkById(500, function ($destinatarios): void {
-                $destinatarios->each(fn ($destinatario) => EnviarFelicitacionNavidadWhatsapp::dispatch((int) $destinatario->id));
-            });
-
-        return redirect()->route('settings.whatsapp_navidad.index')
-            ->with('success', "Envío #{$envio->id} creado con {$envio->total} destinatarios.");
-    }
-
-    private function databaseRecipients(array $data, WhatsappNavidadService $service): Collection
-    {
-        $query = Afiliado::withoutGlobalScopes()->whereNotNull('telefono')->where('telefono', '<>', '');
-        if ($data['audiencia'] === 'convencidos') {
-            $query->where('estatus', 'validado');
-        } elseif ($data['audiencia'] === 'distrito_local') {
-            $query->where('distrito_local', $data['distrito_local']);
-        } elseif ($data['audiencia'] === 'distrito_federal') {
-            $query->where('distrito_federal', $data['distrito_federal']);
+        if ($data['audiencia'] === 'manual') {
+            WhatsappNavidadDestinatario::where('envio_id', $envio->id)
+                ->select('id')
+                ->chunkById(500, function ($destinatarios): void {
+                    $destinatarios->each(fn ($destinatario) => EnviarFelicitacionNavidadWhatsapp::dispatch((int) $destinatario->id));
+                });
+        } else {
+            PrepararEnvioNavidadWhatsapp::dispatch(
+                (int) $envio->id,
+                0,
+                $data['audiencia'] === 'distrito_local' ? (int) $data['distrito_local'] : null,
+                $data['audiencia'] === 'distrito_federal' ? (int) $data['distrito_federal'] : null
+            );
         }
 
-        return $query->select('id', 'nombre', 'apellido_paterno', 'apellido_materno', 'telefono')
-            ->orderBy('id')->get()->map(function (Afiliado $afiliado) use ($service) {
-                return [
-                    'afiliado_id' => $afiliado->id,
-                    'nombre' => trim(implode(' ', array_filter([$afiliado->nombre, $afiliado->apellido_paterno, $afiliado->apellido_materno]))),
-                    'telefono' => $service->normalizePhone($afiliado->telefono),
-                ];
-            })->filter(fn ($row) => $row['telefono'])->unique('telefono')->values();
+        return redirect()->route('settings.whatsapp_navidad.index')
+            ->with('success', $data['audiencia'] === 'manual'
+                ? "Envío #{$envio->id} creado con {$envio->total} destinatarios."
+                : "Envío #{$envio->id} creado. Los destinatarios se prepararán en bloques de 500 en segundo plano.");
     }
 
     private function manualRecipients(string $input, WhatsappNavidadService $service): Collection

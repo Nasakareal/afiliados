@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Jobs\EnviarFelicitacionNavidadWhatsapp;
+use App\Jobs\PrepararEnvioNavidadWhatsapp;
+use App\Models\WhatsappNavidadEnvio;
+use App\Services\WhatsappNavidadService;
 use App\Models\User;
 use Database\Seeders\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,7 +37,21 @@ class WhatsappNavidadModuleTest extends TestCase
             'confirmar' => '1',
         ])->assertRedirect(route('settings.whatsapp_navidad.index'));
 
-        $this->assertDatabaseHas('whatsapp_navidad_envios', ['audiencia' => 'convencidos', 'total' => 1]);
+        $this->assertDatabaseHas('whatsapp_navidad_envios', [
+            'audiencia' => 'convencidos',
+            'estatus' => 'preparando',
+            'total' => 0,
+        ]);
+        Queue::assertPushed(PrepararEnvioNavidadWhatsapp::class, 1);
+
+        $envio = WhatsappNavidadEnvio::where('audiencia', 'convencidos')->firstOrFail();
+        (new PrepararEnvioNavidadWhatsapp($envio->id))->handle(new WhatsappNavidadService());
+
+        $this->assertDatabaseHas('whatsapp_navidad_envios', [
+            'id' => $envio->id,
+            'audiencia' => 'convencidos',
+            'total' => 1,
+        ]);
         $this->assertDatabaseHas('whatsapp_navidad_destinatarios', ['nombre' => 'María', 'telefono' => '524431234567']);
         Queue::assertPushed(EnviarFelicitacionNavidadWhatsapp::class, 1);
     }
