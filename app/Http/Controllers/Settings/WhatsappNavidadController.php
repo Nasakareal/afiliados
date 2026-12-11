@@ -18,15 +18,25 @@ class WhatsappNavidadController extends Controller
     public function index(WhatsappNavidadService $service)
     {
         $base = Afiliado::withoutGlobalScopes()->whereNotNull('telefono')->where('telefono', '<>', '');
+        $envios = WhatsappNavidadEnvio::with('creador')->latest()->paginate(15);
+        $ultimosErrores = WhatsappNavidadDestinatario::query()
+            ->whereIn('envio_id', $envios->getCollection()->pluck('id'))
+            ->whereNotNull('error')
+            ->latest('id')
+            ->get(['envio_id', 'error'])
+            ->unique('envio_id')
+            ->keyBy('envio_id');
 
         return view('settings.whatsapp_navidad.index', [
             'configured' => $service->configured(),
             'queueConnection' => config('queue.default'),
+            'templateStatus' => strtoupper((string) config('services.whatsapp.template_status', 'APPROVED')),
             'totalConTelefono' => (clone $base)->count(),
             'totalConvencidos' => (clone $base)->where('estatus', 'validado')->count(),
             'distritosLocales' => (clone $base)->whereNotNull('distrito_local')->distinct()->orderBy('distrito_local')->pluck('distrito_local'),
             'distritosFederales' => (clone $base)->whereNotNull('distrito_federal')->distinct()->orderBy('distrito_federal')->pluck('distrito_federal'),
-            'envios' => WhatsappNavidadEnvio::with('creador')->latest()->paginate(15),
+            'envios' => $envios,
+            'ultimosErrores' => $ultimosErrores,
         ]);
     }
 

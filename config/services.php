@@ -36,6 +36,7 @@ return [
         'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
         'template_name' => env('WHATSAPP_NAVIDAD_TEMPLATE', '_felicitacion_navidad_2026'),
         'template_language' => env('WHATSAPP_NAVIDAD_LANGUAGE', 'es_MX'),
+        'template_status' => env('WHATSAPP_NAVIDAD_TEMPLATE_STATUS', 'APPROVED'),
     ],
 
     'webpush' => [

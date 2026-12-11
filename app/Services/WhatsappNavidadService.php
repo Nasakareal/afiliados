@@ -55,8 +55,25 @@ class WhatsappNavidadService
             ]);
 
         if (! $response->successful()) {
-            $message = data_get($response->json(), 'error.message', 'Error HTTP '.$response->status());
-            throw new RuntimeException((string) $message);
+            $error = (array) data_get($response->json(), 'error', []);
+            $parts = [
+                (string) ($error['message'] ?? 'Error HTTP '.$response->status()),
+            ];
+
+            if (isset($error['code'])) {
+                $parts[] = 'código '.(string) $error['code'];
+            }
+            if (isset($error['error_subcode'])) {
+                $parts[] = 'subcódigo '.(string) $error['error_subcode'];
+            }
+
+            $detail = data_get($error, 'error_data.details')
+                ?: ($error['error_user_msg'] ?? null);
+            if ($detail) {
+                $parts[] = (string) $detail;
+            }
+
+            throw new RuntimeException(implode(' · ', array_unique($parts)));
         }
 
         $messageId = data_get($response->json(), 'messages.0.id');

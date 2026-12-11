@@ -25,7 +25,11 @@
   @if($queueConnection === 'sync')
     <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>La cola está en <code>sync</code>. Para envíos masivos usa <code>QUEUE_CONNECTION=database</code> y un worker permanente.</div>
   @endif
-  <div class="alert alert-info"><i class="fa-solid fa-circle-info me-1"></i>Meta todavía muestra esta plantilla <strong>En revisión</strong>. Los envíos funcionarán cuando su estado sea <strong>APPROVED</strong>.</div>
+  @if($templateStatus === 'APPROVED')
+    <div class="alert alert-success"><i class="fa-solid fa-circle-check me-1"></i>Plantilla aprobada y activa en Meta. Si un envío falla, consulta el detalle técnico en el historial.</div>
+  @else
+    <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>Estado configurado de la plantilla: <strong>{{ $templateStatus }}</strong>. Los envíos requieren el estado <strong>APPROVED</strong>.</div>
+  @endif
 
   @if($errors->any())
     <div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
@@ -74,10 +78,11 @@ Que estas fiestas nos llenen de alegría, fortalezcan la unión familiar y nos r
 
   <div class="card shadow-sm mt-4">
     <div class="card-header bg-white"><h2 class="h5 mb-0">Historial de envíos</h2></div>
-    <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Lote</th><th>Fecha</th><th>Audiencia</th><th>Progreso</th><th>Estado</th><th>Creado por</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Lote</th><th>Fecha</th><th>Audiencia</th><th>Progreso</th><th>Estado</th><th>Detalle</th><th>Creado por</th></tr></thead><tbody>
       @forelse($envios as $envio)
-      <tr><td>#{{ $envio->id }}</td><td>{{ $envio->created_at->format('d/m/Y H:i') }}</td><td>{{ ucfirst(str_replace('_',' ',$envio->audiencia)) }} @if($envio->filtro)<small class="d-block text-muted">{{ $envio->filtro }}</small>@endif</td><td>{{ $envio->enviados }} enviados · {{ $envio->fallidos }} fallidos / {{ $envio->total }}</td><td><span class="badge {{ $envio->fallidos ? 'bg-warning text-dark' : ($envio->estatus==='completado' ? 'bg-success' : 'bg-secondary') }}">{{ str_replace('_',' ',$envio->estatus) }}</span></td><td>{{ optional($envio->creador)->name ?? '—' }}</td></tr>
-      @empty<tr><td colspan="6" class="text-center text-muted py-4">Todavía no hay envíos.</td></tr>@endforelse
+      @php($ultimoError = optional($ultimosErrores->get($envio->id))->error)
+      <tr><td>#{{ $envio->id }}</td><td>{{ $envio->created_at->format('d/m/Y H:i') }}</td><td>{{ ucfirst(str_replace('_',' ',$envio->audiencia)) }} @if($envio->filtro)<small class="d-block text-muted">{{ $envio->filtro }}</small>@endif</td><td>{{ $envio->enviados }} enviados · {{ $envio->fallidos }} fallidos / {{ $envio->total }}</td><td><span class="badge {{ $envio->fallidos ? 'bg-warning text-dark' : ($envio->estatus==='completado' ? 'bg-success' : 'bg-secondary') }}">{{ str_replace('_',' ',$envio->estatus) }}</span></td><td style="min-width:260px">@if($ultimoError)<span class="small text-danger" title="{{ $ultimoError }}">{{ \Illuminate\Support\Str::limit($ultimoError, 180) }}</span>@else<span class="text-muted">—</span>@endif</td><td>{{ optional($envio->creador)->name ?? '—' }}</td></tr>
+      @empty<tr><td colspan="7" class="text-center text-muted py-4">Todavía no hay envíos.</td></tr>@endforelse
     </tbody></table></div>
     @if($envios->hasPages())<div class="card-footer">{{ $envios->links() }}</div>@endif
   </div>
