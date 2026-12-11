@@ -33,6 +33,12 @@ class WhatsappNavidadService
 
         $version = trim((string) config('services.whatsapp.graph_version'), '/');
         $phoneNumberId = config('services.whatsapp.phone_number_id');
+        $imageUrl = trim((string) config('services.whatsapp.template_image_url'));
+        if ($imageUrl === '') {
+            $imageUrl = rtrim((string) config('app.url'), '/')
+                .'/images/whatsapp/felicitacion-navidad-2026.png';
+        }
+
         $response = Http::withToken(config('services.whatsapp.access_token'))
             ->acceptJson()
             ->timeout(30)
@@ -44,13 +50,22 @@ class WhatsappNavidadService
                 'template' => [
                     'name' => config('services.whatsapp.template_name'),
                     'language' => ['code' => config('services.whatsapp.template_language')],
-                    'components' => [[
-                        'type' => 'body',
-                        'parameters' => [[
-                            'type' => 'text',
-                            'text' => trim($name) !== '' ? trim($name) : 'Amiga, amigo',
-                        ]],
-                    ]],
+                    'components' => [
+                        [
+                            'type' => 'header',
+                            'parameters' => [[
+                                'type' => 'image',
+                                'image' => ['link' => $imageUrl],
+                            ]],
+                        ],
+                        [
+                            'type' => 'body',
+                            'parameters' => [[
+                                'type' => 'text',
+                                'text' => trim($name) !== '' ? trim($name) : 'Amiga, amigo',
+                            ]],
+                        ],
+                    ],
                 ],
             ]);
 

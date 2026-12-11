@@ -26,6 +26,7 @@ class WhatsappNavidadServiceTest extends TestCase
             'services.whatsapp.access_token' => 'secret',
             'services.whatsapp.template_name' => '_felicitacion_navidad_2026',
             'services.whatsapp.template_language' => 'es_MX',
+            'services.whatsapp.template_image_url' => 'https://example.com/felicitacion.png',
         ]);
         Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.123']]], 200)]);
 
@@ -35,7 +36,9 @@ class WhatsappNavidadServiceTest extends TestCase
         Http::assertSent(function ($request) {
             return $request['to'] === '524431234567'
                 && $request['template']['name'] === '_felicitacion_navidad_2026'
-                && data_get($request->data(), 'template.components.0.parameters.0.text') === 'Alberto Lucas';
+                && data_get($request->data(), 'template.components.0.type') === 'header'
+                && data_get($request->data(), 'template.components.0.parameters.0.image.link') === 'https://example.com/felicitacion.png'
+                && data_get($request->data(), 'template.components.1.parameters.0.text') === 'Alberto Lucas';
         });
     }
 
@@ -47,6 +50,7 @@ class WhatsappNavidadServiceTest extends TestCase
             'services.whatsapp.access_token' => 'secret',
             'services.whatsapp.template_name' => '_felicitacion_navidad_2026',
             'services.whatsapp.template_language' => 'es_MX',
+            'services.whatsapp.template_image_url' => 'https://example.com/felicitacion.png',
         ]);
         Http::fake(['graph.facebook.com/*' => Http::response([
             'error' => [
