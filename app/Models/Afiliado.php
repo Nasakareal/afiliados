@@ -82,4 +82,12 @@ class Afiliado extends Model
     {
         return $q->where('estatus',$estatus);
     }
+
+    public function scopeMunicipioMorelia($query)
+    {
+        return $query->where(function ($municipioQuery) {
+            $municipioQuery->where('cve_mun', '053')
+                ->orWhereRaw('UPPER(TRIM(municipio)) = ?', ['MORELIA']);
+        });
+    }
 }

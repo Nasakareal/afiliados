@@ -50,6 +50,8 @@ class PrepararEnvioNavidadWhatsapp implements ShouldQueue
         }
 
         $query = Afiliado::withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->municipioMorelia()
             ->where('id', '>', $this->afterAfiliadoId)
             ->whereNotNull('telefono')
             ->where('telefono', '<>', '');

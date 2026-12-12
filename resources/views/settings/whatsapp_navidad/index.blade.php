@@ -30,6 +30,7 @@
   @else
     <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>Estado configurado de la plantilla: <strong>{{ $templateStatus }}</strong>. Los envíos requieren el estado <strong>APPROVED</strong>.</div>
   @endif
+  <div class="alert alert-info"><i class="fa-solid fa-location-dot me-1"></i>Los envíos desde la base de afiliados están limitados al <strong>municipio de Morelia (053)</strong>. La captura manual no puede validar municipio.</div>
 
   @if($errors->any())
     <div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
@@ -45,8 +46,8 @@
             <fieldset {{ !$configured ? 'disabled' : '' }}>
               <label class="form-label fw-semibold">Destinatarios</label>
               <div class="row g-2 mb-3">
-                <div class="col-md-6"><label class="audience-option border rounded p-3 d-block h-100"><input class="form-check-input me-2 audience" type="radio" name="audiencia" value="todos" {{ old('audiencia','convencidos')==='todos'?'checked':'' }}><strong>Todos con teléfono</strong><small class="d-block text-muted ms-4">{{ number_format($totalConTelefono) }} registros</small></label></div>
-                <div class="col-md-6"><label class="audience-option border rounded p-3 d-block h-100"><input class="form-check-input me-2 audience" type="radio" name="audiencia" value="convencidos" {{ old('audiencia','convencidos')==='convencidos'?'checked':'' }}><strong>Afiliados / convencidos</strong><small class="d-block text-muted ms-4">{{ number_format($totalConvencidos) }} validados</small></label></div>
+                <div class="col-md-6"><label class="audience-option border rounded p-3 d-block h-100"><input class="form-check-input me-2 audience" type="radio" name="audiencia" value="todos" {{ old('audiencia','convencidos')==='todos'?'checked':'' }}><strong>Morelia: todos con teléfono</strong><small class="d-block text-muted ms-4">{{ number_format($totalConTelefono) }} registros</small></label></div>
+                <div class="col-md-6"><label class="audience-option border rounded p-3 d-block h-100"><input class="form-check-input me-2 audience" type="radio" name="audiencia" value="convencidos" {{ old('audiencia','convencidos')==='convencidos'?'checked':'' }}><strong>Morelia: afiliados / convencidos</strong><small class="d-block text-muted ms-4">{{ number_format($totalConvencidos) }} validados</small></label></div>
                 <div class="col-md-6"><label class="audience-option border rounded p-3 d-block h-100"><input class="form-check-input me-2 audience" type="radio" name="audiencia" value="distrito_local" {{ old('audiencia')==='distrito_local'?'checked':'' }}><strong>Distrito local</strong></label></div>
                 <div class="col-md-6"><label class="audience-option border rounded p-3 d-block h-100"><input class="form-check-input me-2 audience" type="radio" name="audiencia" value="distrito_federal" {{ old('audiencia')==='distrito_federal'?'checked':'' }}><strong>Distrito federal</strong></label></div>
                 <div class="col-12"><label class="audience-option border rounded p-3 d-block"><input class="form-check-input me-2 audience" type="radio" name="audiencia" value="manual" {{ old('audiencia')==='manual'?'checked':'' }}><strong>Captura manual de números</strong></label></div>

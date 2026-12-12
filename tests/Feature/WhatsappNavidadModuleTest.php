@@ -31,6 +31,7 @@ class WhatsappNavidadModuleTest extends TestCase
         $this->affiliate($admin->id, 'María', '4431234567', 'validado', 17, 8);
         $this->affiliate($admin->id, 'Duplicada', '+52 443 123 4567', 'validado', 17, 8);
         $this->affiliate($admin->id, 'No afiliada', '4439999999', 'descartado', 18, 10);
+        $this->affiliate($admin->id, 'Fuera de Morelia', '4521234567', 'validado', 5, 7, 'Uruapan', '102');
 
         $this->actingAs($admin)->post(route('settings.whatsapp_navidad.store'), [
             'audiencia' => 'convencidos',
@@ -53,6 +54,7 @@ class WhatsappNavidadModuleTest extends TestCase
             'total' => 1,
         ]);
         $this->assertDatabaseHas('whatsapp_navidad_destinatarios', ['nombre' => 'María', 'telefono' => '524431234567']);
+        $this->assertDatabaseMissing('whatsapp_navidad_destinatarios', ['nombre' => 'Fuera de Morelia']);
         Queue::assertPushed(EnviarFelicitacionNavidadWhatsapp::class, 1);
     }
 
@@ -83,13 +85,23 @@ class WhatsappNavidadModuleTest extends TestCase
         $this->assertDatabaseHas('whatsapp_navidad_destinatarios', ['nombre' => 'Amiga, amigo', 'telefono' => '524432223344']);
     }
 
-    private function affiliate(int $userId, string $name, string $phone, string $status, int $local, int $federal): void
+    private function affiliate(
+        int $userId,
+        string $name,
+        string $phone,
+        string $status,
+        int $local,
+        int $federal,
+        string $municipio = 'Morelia',
+        string $cveMun = '053'
+    ): void
     {
         DB::table('afiliados')->insert([
             'capturista_id' => $userId,
             'nombre' => $name,
             'telefono' => $phone,
-            'municipio' => 'Morelia',
+            'municipio' => $municipio,
+            'cve_mun' => $cveMun,
             'distrito_local' => $local,
             'distrito_federal' => $federal,
             'estatus' => $status,

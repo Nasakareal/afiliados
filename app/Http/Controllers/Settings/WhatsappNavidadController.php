@@ -18,7 +18,11 @@ class WhatsappNavidadController extends Controller
 {
     public function index(WhatsappNavidadService $service)
     {
-        $base = Afiliado::withoutGlobalScopes()->whereNotNull('telefono')->where('telefono', '<>', '');
+        $base = Afiliado::withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->municipioMorelia()
+            ->whereNotNull('telefono')
+            ->where('telefono', '<>', '');
         $envios = WhatsappNavidadEnvio::with('creador')->latest()->paginate(15);
         $ultimosErrores = WhatsappNavidadDestinatario::query()
             ->whereIn('envio_id', $envios->getCollection()->pluck('id'))
